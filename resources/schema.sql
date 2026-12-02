@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,full_name TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('MEMBER','TRAINER','ADMIN')),phone TEXT NOT NULL DEFAULT '',specialization TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS memberships(member_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,membership_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('MONTHLY','ANNUAL','TRIAL')),start_date TEXT NOT NULL,price REAL NOT NULL CHECK(price>=0),installments INTEGER NOT NULL,visits_left INTEGER NOT NULL CHECK(visits_left BETWEEN 0 AND 3));
+CREATE TABLE IF NOT EXISTS classes(id TEXT PRIMARY KEY,name TEXT NOT NULL,category TEXT NOT NULL,level TEXT NOT NULL,capacity INTEGER NOT NULL CHECK(capacity BETWEEN 1 AND 100),trainer_id INTEGER NOT NULL REFERENCES users(id),starts_at TEXT NOT NULL,duration_minutes INTEGER NOT NULL CHECK(duration_minutes BETWEEN 15 AND 180),cancelled INTEGER NOT NULL CHECK(cancelled IN (0,1)));
+CREATE TABLE IF NOT EXISTS bookings(class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,member_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,status TEXT NOT NULL CHECK(status IN ('ENROLLED','WAITLISTED')),queue_order INTEGER NOT NULL,PRIMARY KEY(class_id,member_id));
+CREATE TABLE IF NOT EXISTS visits(member_id INTEGER NOT NULL REFERENCES users(id),visited_at TEXT NOT NULL,class_id TEXT REFERENCES classes(id),UNIQUE(member_id,class_id));
+CREATE TABLE IF NOT EXISTS notifications(id TEXT PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,type TEXT NOT NULL,message TEXT NOT NULL,created_at TEXT NOT NULL,is_read INTEGER NOT NULL CHECK(is_read IN (0,1)),event_key TEXT NOT NULL,UNIQUE(user_id,event_key));
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id,created_at);
+CREATE INDEX IF NOT EXISTS idx_classes_time ON classes(starts_at);
+CREATE INDEX IF NOT EXISTS idx_bookings_member ON bookings(member_id);
