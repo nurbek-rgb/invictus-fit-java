@@ -1,0 +1,67 @@
+@startuml
+skinparam backgroundColor #FAFCF7
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 125
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F0F6E7
+skinparam classBorderColor #6F884F
+skinparam usecaseBackgroundColor #EAF3DE
+skinparam usecaseBorderColor #6F884F
+skinparam sequenceParticipantBackgroundColor #EAF3DE
+title Cancel enrollment → automatic FIFO promotion
+participant WebServer as Web
+participant FitnessService as Service
+participant SqliteStore as Store
+participant GroupClass as Class
+participant NotificationService as Notify
+Web -> Service : cancel(actorId, classId)
+note over Web : Actor comes from session cookie.
+Service -> Store : write(callback)
+activate Store
+Store -> Store : BEGIN IMMEDIATE; load state
+Store -> Service : execute callback(state)
+activate Service
+Service -> Service : check MEMBER, future session, booking
+alt no existing booking
+ Service --> Store : unchanged result
+else valid cancellation
+ Service -> Class : cancel(member, today)
+ activate Class
+ Class -> Class : remove enrollment; promote(today)
+ loop while a seat is free and queue not empty
+  Class -> Class : pop first waiter; check membership
+  opt valid today and on session date
+   Class -> Class : add to enrolled
+  end
+ end
+ Class --> Service : promoted members
+ deactivate Class
+ Service -> Notify : send cancellation to member + relevant staff
+ loop each promoted member
+  Service -> Notify : send PROMOTED to member + relevant staff
+ end
+ opt ineligible waiters removed
+  Service -> Notify : send WAITLIST_REMOVED to those members
+ end
+ note over Notify : Adds notifications to the same state.
+ Service --> Store : result
+end
+deactivate Service
+alt callback and persistence succeed
+ Store -> Store : save state; COMMIT
+ Store --> Service : result
+ Service --> Web : confirmation
+ Web -> Web : HTTP 200 JSON; UI refresh
+else validation, notification or SQL failure
+ Store -> Store : ROLLBACK
+ Store --> Service : exception
+ Service --> Web : exception
+ Web -> Web : HTTP error; no partial booking
+end
+deactivate Store
+note over Class
+ One vacancy promotes at most one eligible member.
+ Remaining waiters stay in FIFO order.
+end note
+@enduml

@@ -1,0 +1,65 @@
+@startuml
+skinparam backgroundColor #FAFCF7
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 125
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F0F6E7
+skinparam classBorderColor #6F884F
+skinparam usecaseBackgroundColor #EAF3DE
+skinparam usecaseBorderColor #6F884F
+left to right direction
+title Invictus Fit — Use cases (local academic demo)
+actor Member
+actor Trainer
+actor Admin
+actor "Reminder scheduler" as Timer
+rectangle "Invictus Fit" {
+ usecase "View schedule / availability" as View
+ usecase "Enroll / join FIFO waitlist" as Enroll
+ usecase "Validate membership,\ntime and capacity" as Validate
+ usecase "Cancel own booking" as Cancel
+ usecase "Promote eligible waiter" as Promote
+ usecase "Find available alternatives" as Alternative
+ usecase "Read own notifications" as Notifications
+ usecase "Manage own sessions:\ncapacity, time, cancellation" as Own
+ usecase "Register attendance" as Attendance
+ usecase "Manage all sessions:\ncreate, change, cancel, delete" as All
+ usecase "Create members /\nassign memberships" as Members
+ usecase "Export occupancy CSV" as Export
+ usecase "Notify relevant users" as Send
+ usecase "Check membership expiry" as Expiry
+}
+Member --> View
+Member --> Enroll
+Member --> Cancel
+Member --> Alternative
+Member --> Notifications
+Enroll ..> Validate : <<include>>
+Promote ..> Cancel : <<extend>>\n[seat freed and eligible waiter]
+Enroll ..> Send : <<include>>
+Promote ..> Send : <<include>>
+Trainer --> View
+Trainer --> Own
+Trainer --> Attendance
+Trainer --> Notifications
+Trainer --> Export
+Admin --> View
+Admin --> All
+Admin --> Members
+Admin --> Attendance
+Admin --> Notifications
+Admin --> Export
+Send ..> Own : <<extend>>\n[session changed]
+Send ..> All : <<extend>>\n[create/change/cancel]
+Timer --> Expiry
+Send ..> Expiry : <<extend>>\n[expires within 7 days]
+note bottom of Export
+ Trainer: own sessions only.
+ Admin: all sessions.
+end note
+note bottom of Promote
+ Remaining FIFO queue is retained.
+ Increasing capacity can also promote waiters.
+end note
+@enduml

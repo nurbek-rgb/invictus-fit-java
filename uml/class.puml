@@ -1,0 +1,216 @@
+@startuml
+skinparam backgroundColor #FAFCF7
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 96
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F0F6E7
+skinparam classBorderColor #6F884F
+skinparam usecaseBackgroundColor #EAF3DE
+skinparam usecaseBorderColor #6F884F
+skinparam linetype ortho
+skinparam packageStyle rectangle
+scale max 3000 width
+title Invictus Fit — implemented classes and principal relationships
+package "kz.invictus.model" {
+ abstract class User {
+  - id: int
+  - fullName: String
+  + getRole(): Role
+ }
+ class Member {
+  - phone: String
+  - membership: Membership
+  - visits: List<Visit>
+  + buyMembership(m)
+  + hasActiveMembership(date): boolean
+  + checkIn(time, groupClass)
+ }
+ class Trainer {
+  - specialization: String
+ }
+ class Admin
+ enum Role {
+  MEMBER
+  TRAINER
+  ADMIN
+ }
+ abstract class Membership {
+  - id: String
+  - startDate: LocalDate
+  # price: double
+  + getDurationDays(): int
+  + calculatePrice(): double
+  + isActive(date): boolean
+  + consumeVisit(): boolean
+ }
+ class MonthlyMembership {
+  + getDurationDays(): int
+ }
+ class AnnualMembership {
+  - installments: int
+  + getInstallmentAmount(): double
+ }
+ class TrialMembership {
+  - visitsLeft: int
+  + consumeVisit(): boolean
+  + isActive(date): boolean
+ }
+ class GroupClass {
+  - id: String
+  - name: String
+  - capacity: int
+  - startsAt: LocalDateTime
+  - durationMinutes: int
+  - cancelled: boolean
+  - enrolled: List<Member>
+  - waitingList: Queue<Member>
+  + enroll(member, date): EnrollResult
+  + cancel(member, date): List<Member>
+  + promote(date): List<Member>
+  + resize(size, date): List<Member>
+  + reschedule(time)
+  + cancelSession()
+ }
+ class Visit {
+  - dateTime: LocalDateTime
+ }
+ class Schedule {
+  - classes: Map<DayOfWeek, List<GroupClass>>
+  + addClass(day, groupClass)
+  + getByDay(day): List<GroupClass>
+ }
+ class FitnessState {
+  + users: Map<Integer, User>
+  + members: Repository<Member>
+  + classes: Map<String, GroupClass>
+  + notifications: List<Notification>
+ }
+ class Notification <<record>> {
+  id: String
+  userId: int
+  type: String
+  message: String
+  createdAt: LocalDateTime
+  read: boolean
+  eventKey: String
+  + markRead(): Notification
+ }
+ enum ClassCategory
+ enum Level
+ enum EnrollResult
+}
+package "kz.invictus.repository" {
+ interface "Repository<T>" as Repository {
+  + save(entity: T)
+  + findById(id): Optional<T>
+  + findAll(): List<T>
+  + delete(id)
+ }
+ class "InMemoryRepository<T>" as InMemoryRepository {
+  - entities: Map<Integer, T>
+ }
+ class SqliteStore {
+  - url: String
+  + read(action: Function): T
+  + write(action: Function): T
+  - load(connection): FitnessState
+  - save(connection, state)
+ }
+}
+package "kz.invictus.service" {
+ class FitnessService {
+  - clock: Clock
+  + enroll(actorId, classId): String
+  + cancel(actorId, classId): String
+  + resize(actorId, classId, size): String
+  + reschedule(actorId, classId, time): String
+  + checkIn(actorId, classId, memberId): String
+  + snapshot(actorId): Map
+  + alternatives(actorId, classId): List
+  + csv(actorId): String
+  + expiryReminders()
+ }
+ interface NotificationService {
+  + send(state, recipients, type, message, key, time)
+ }
+ class InAppNotificationService
+ class ReportService {
+  + revenueByType(members): Map
+  + expiringWarnings(members, date, days): List
+  + occupancyCsv(classes): String
+ }
+ class DemoData {
+  {static} + initialize(store, file, clock)
+ }
+ class ReminderScheduler {
+  - executor: ScheduledExecutorService
+  + close()
+ }
+}
+package "kz.invictus.web" {
+ class WebServer {
+  - server: HttpServer
+  - executor: ExecutorService
+  - sessions: Map<String, Session>
+  + start()
+  + port(): int
+  + close()
+ }
+}
+package "kz.invictus.exception" {
+ class AppException {
+  - status: int
+ }
+ class MembershipExpiredException
+ class ClassFullException
+}
+class "kz.invictus.Main" as Main
+User <|-- Member
+User <|-- Trainer
+User <|-- Admin
+User ..> Role
+Member "1" *-- "0..1" Membership
+Membership <|-- MonthlyMembership
+Membership <|-- AnnualMembership
+Membership <|-- TrialMembership
+Member "1" *-- "0..*" Visit
+Visit "0..*" --> "0..1" GroupClass
+GroupClass "0..*" --> "1" Trainer
+GroupClass "0..*" --> "0..*" Member : enrolled / waiting
+GroupClass ..> ClassCategory
+GroupClass ..> Level
+GroupClass ..> EnrollResult
+GroupClass ..> ClassFullException
+Member ..> MembershipExpiredException
+Schedule o-- GroupClass
+Repository <|.. InMemoryRepository
+FitnessState --> Repository : members
+FitnessState o-- User
+FitnessState o-- GroupClass
+FitnessState o-- Notification
+SqliteStore ..> FitnessState : loads / saves
+FitnessService --> SqliteStore
+FitnessService --> NotificationService
+FitnessService ..> GroupClass
+FitnessService ..> ReportService
+FitnessService ..> AppException
+NotificationService <|.. InAppNotificationService
+InAppNotificationService ..> Notification
+ReminderScheduler --> FitnessService : scheduled callback
+WebServer --> FitnessService
+DemoData ..> SqliteStore
+Main ..> WebServer
+Main ..> ReminderScheduler
+Main ..> DemoData
+Main ..> SqliteStore
+Main ..> FitnessService
+note bottom of Schedule
+ Legacy weekly domain API retained.
+ The web uses dated GroupClass sessions.
+end note
+note bottom of SqliteStore
+ JDBC + SQLite; BEGIN IMMEDIATE for writes.
+ Small-club aggregate saved atomically.
+end note
+@enduml

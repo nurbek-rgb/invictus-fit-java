@@ -1,0 +1,77 @@
+@startuml
+skinparam backgroundColor #FAFCF7
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 125
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F0F6E7
+skinparam classBorderColor #6F884F
+skinparam usecaseBackgroundColor #EAF3DE
+skinparam usecaseBorderColor #6F884F
+skinparam linetype ortho
+hide circle
+title SQLite schema — src/main/resources/schema.sql
+entity users {
+ * id : INTEGER <<PK>>
+ --
+ full_name : TEXT
+ role : MEMBER | TRAINER | ADMIN
+ phone : TEXT
+ specialization : TEXT
+}
+entity memberships {
+ * member_id : INTEGER <<PK, FK>>
+ --
+ membership_id : TEXT
+ kind : MONTHLY | ANNUAL | TRIAL
+ start_date : TEXT
+ price : REAL
+ installments : INTEGER
+ visits_left : INTEGER
+}
+entity classes {
+ * id : TEXT <<PK>>
+ --
+ trainer_id : INTEGER <<FK>>
+ name : TEXT
+ category : TEXT
+ level : TEXT
+ capacity : INTEGER
+ starts_at : TEXT
+ duration_minutes : INTEGER
+ cancelled : INTEGER
+}
+entity bookings {
+ * class_id : TEXT <<PK, FK>>
+ * member_id : INTEGER <<PK, FK>>
+ --
+ status : ENROLLED | WAITLISTED
+ queue_order : INTEGER
+}
+entity visits {
+ member_id : INTEGER <<FK>>
+ visited_at : TEXT
+ class_id : TEXT <<nullable FK>>
+ --
+ UNIQUE(member_id, class_id)
+}
+entity notifications {
+ * id : TEXT <<PK>>
+ --
+ user_id : INTEGER <<FK>>
+ type : TEXT
+ message : TEXT
+ created_at : TEXT
+ is_read : INTEGER
+ event_key : TEXT
+ --
+ UNIQUE(user_id, event_key)
+}
+users ||--o| memberships
+users ||--o{ classes : trainer
+users ||--o{ bookings : member
+classes ||--o{ bookings
+users ||--o{ visits : member
+classes |o--o{ visits
+users ||--o{ notifications
+@enduml
