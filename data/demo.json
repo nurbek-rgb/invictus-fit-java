@@ -1,0 +1,139 @@
+{
+  "description": "Жасанды оқу деректері. Ресми кесте немесе тарифтер емес.",
+  "users": [
+    {
+      "id": 1,
+      "name": "Айдос",
+      "role": "MEMBER",
+      "phone": "+7 700 000 00 01",
+      "plan": "ANNUAL",
+      "startOffset": -10
+    },
+    {
+      "id": 2,
+      "name": "Томирис",
+      "role": "MEMBER",
+      "phone": "+7 700 000 00 02",
+      "plan": "ANNUAL",
+      "startOffset": -20
+    },
+    {
+      "id": 3,
+      "name": "Нұрбек",
+      "role": "MEMBER",
+      "phone": "+7 700 000 00 03",
+      "plan": "TRIAL",
+      "startOffset": 0
+    },
+    {
+      "id": 4,
+      "name": "Дана",
+      "role": "MEMBER",
+      "phone": "+7 700 000 00 04",
+      "plan": "MONTHLY",
+      "startOffset": -60
+    },
+    {
+      "id": 5,
+      "name": "Ерлан",
+      "role": "MEMBER",
+      "phone": "+7 700 000 00 05",
+      "plan": "MONTHLY",
+      "startOffset": -25
+    },
+    {
+      "id": 101,
+      "name": "Алия",
+      "role": "TRAINER",
+      "specialization": "Yoga · Pilates"
+    },
+    {
+      "id": 102,
+      "name": "Арман",
+      "role": "TRAINER",
+      "specialization": "Strength · Functional"
+    },
+    {
+      "id": 201,
+      "name": "Әкімші",
+      "role": "ADMIN"
+    }
+  ],
+  "classes": [
+    {
+      "id": "yoga-1",
+      "name": "Yoga Flow",
+      "category": "MIND_BODY",
+      "level": "EASY",
+      "capacity": 2,
+      "trainerId": 101,
+      "dayOffset": 1,
+      "time": "18:00",
+      "duration": 60,
+      "enrolled": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "yoga-2",
+      "name": "Evening Stretch",
+      "category": "MIND_BODY",
+      "level": "EASY",
+      "capacity": 8,
+      "trainerId": 101,
+      "dayOffset": 1,
+      "time": "19:30",
+      "duration": 45,
+      "enrolled": []
+    },
+    {
+      "id": "strength-1",
+      "name": "Strength Lab",
+      "category": "STRENGTH",
+      "level": "MEDIUM",
+      "capacity": 10,
+      "trainerId": 102,
+      "dayOffset": 1,
+      "time": "18:00",
+      "duration": 60,
+      "enrolled": []
+    },
+    {
+      "id": "functional-1",
+      "name": "Functional 45",
+      "category": "FUNCTIONAL",
+      "level": "MEDIUM",
+      "capacity": 12,
+      "trainerId": 102,
+      "dayOffset": 1,
+      "time": "19:30",
+      "duration": 45,
+      "enrolled": []
+    },
+    {
+      "id": "pilates-1",
+      "name": "Pilates Balance",
+      "category": "MIND_BODY",
+      "level": "EASY",
+      "capacity": 8,
+      "trainerId": 101,
+      "dayOffset": 2,
+      "time": "10:00",
+      "duration": 60,
+      "enrolled": []
+    },
+    {
+      "id": "cardio-1",
+      "name": "Cardio Energy",
+      "category": "CARDIO",
+      "level": "MEDIUM",
+      "capacity": 10,
+      "trainerId": 102,
+      "dayOffset": 2,
+      "time": "11:30",
+      "duration": 45,
+      "enrolled": []
+    }
+  ]
+}

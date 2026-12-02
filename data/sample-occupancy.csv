@@ -1,0 +1,7 @@
+﻿id,name,trainer,start,capacity,enrolled,waiting,free,occupancy_percent,cancelled
+"strength-1","Strength Lab","Арман","2026-12-03T18:00","10","0","0","10","0.0","false"
+"yoga-1","Yoga Flow","Алия","2026-12-03T18:00","2","2","1","0","100.0","false"
+"functional-1","Functional 45","Арман","2026-12-03T19:30","12","0","0","12","0.0","false"
+"yoga-2","Evening Stretch","Алия","2026-12-03T19:30","8","0","0","8","0.0","false"
+"pilates-1","Pilates Balance","Алия","2026-12-04T10:00","8","0","0","8","0.0","false"
+"cardio-1","Cardio Energy","Арман","2026-12-04T11:30","10","0","0","10","0.0","false"
